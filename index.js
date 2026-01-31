@@ -14,7 +14,7 @@ async function fetchData() {
 
   let formattedInput = inputRaw
     .split(" ")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join("_");
 
   const skeleton = document.getElementById("skeleton");
@@ -30,43 +30,43 @@ async function fetchData() {
     PREFIX dbr: <http://dbpedia.org/resource/>
     PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
     PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+
     SELECT DISTINCT ?label ?abstract ?image ?activeStart (GROUP_CONCAT(DISTINCT ?genreName; separator=", ") AS ?genres) ?hometownName
     WHERE {
-        { BIND(dbr:${formattedInput} AS ?musician) ?musician rdfs:label ?label . }
-        UNION { 
-          ?musician rdfs:label ?label . 
-          FILTER(str(?label) = "${inputRaw}"@en || str(?label) = "${formattedInput.replace("_", " ")}"@en) 
+        {
+          # Cara 1: Cek Resource Langsung (misal dbr:Queen_(band) atau dbr:Queen)
+          ?musician rdfs:label ?label .
+          FILTER (lang(?label) = 'en')
+          FILTER (str(?label) = "${inputRaw}" || str(?label) = "${inputRaw.toLowerCase()}" || contains(str(?musician), "${formattedInput}"))
         }
+        
+        # Filter wajib agar yang muncul hanya Musisi/Band
         ?musician rdf:type ?type .
         FILTER (?type IN (dbo:Band, dbo:MusicalArtist))
-        FILTER (lang(?label) = 'en')
+
         OPTIONAL { ?musician dbo:abstract ?abstract . FILTER (lang(?abstract) = 'id') }
         OPTIONAL { ?musician dbo:abstract ?abstract . FILTER (lang(?abstract) = 'en') }
         OPTIONAL { ?musician dbo:thumbnail ?image . }
-        OPTIONAL { 
-          ?musician dbo:genre ?genreLink . 
-          ?genreLink rdfs:label ?genreName . 
-          FILTER (lang(?genreName) = 'en') 
-        }
-        OPTIONAL { 
-          ?musician dbo:hometown ?hometown . 
-          ?hometown rdfs:label ?hometownName . 
-          FILTER (lang(?hometownName) = 'en' || lang(?hometownName) = 'id') 
-        }
+        OPTIONAL { ?musician dbo:genre ?genreLink . ?genreLink rdfs:label ?genreName . FILTER (lang(?genreName) = 'en') }
+        OPTIONAL { ?musician dbo:hometown ?hometown . ?hometown rdfs:label ?hometownName . FILTER (lang(?hometownName) = 'en') }
         OPTIONAL { ?musician dbo:activeYearsStartYear ?activeStart . }
-    } GROUP BY ?label ?abstract ?image ?activeStart ?hometownName LIMIT 1`;
+    } 
+    GROUP BY ?label ?abstract ?image ?activeStart ?hometownName
+    LIMIT 1`;
 
   const url = `https://dbpedia.org/sparql?query=${encodeURIComponent(sparqlQuery)}&format=json`;
 
   try {
     const response = await fetch(url);
     const data = await response.json();
-    const result = data.results.bindings[0];
+    const bindings = data.results.bindings;
 
-    if (result && result.label) {
-      renderResult(result, formattedInput);
+    if (bindings && bindings.length > 0) {
+      renderResult(bindings[0], formattedInput);
     } else {
-      throw new Error(`Data "${inputRaw}" tidak ditemukan sebagai musisi.`);
+      throw new Error(
+        `Musisi "${inputRaw}" tidak ditemukan. Coba tambahkan kata '(band)' jika hasil tidak muncul.`,
+      );
     }
   } catch (error) {
     errorArea.innerText = error.message;
@@ -81,7 +81,9 @@ function renderResult(item, resourceName) {
   const img = document.getElementById("resImg");
   const imgWrapper = document.getElementById("imgWrapper");
 
-  document.getElementById("resName").innerText = item.label.value;
+  document.getElementById("resName").innerText = item.label
+    ? item.label.value
+    : "Unknown";
   document.getElementById("resAbstract").innerText = item.abstract
     ? item.abstract.value
     : "Deskripsi tidak tersedia.";
@@ -97,16 +99,32 @@ function renderResult(item, resourceName) {
   document.getElementById("resLink").href =
     `http://dbpedia.org/page/${resourceName}`;
 
-  img.style.opacity = "0";
-  imgWrapper.classList.add("shimmer-effect");
-  img.src = item.image
-    ? item.image.value
-    : "https://via.placeholder.com/300x300?text=No+Photo";
-
-  img.onload = () => {
-    imgWrapper.classList.remove("shimmer-effect");
-    img.style.opacity = "1";
+  const revealContent = () => {
     skeleton.style.display = "none";
     resultArea.style.display = "grid";
   };
+
+  img.style.opacity = "0";
+  imgWrapper.classList.add("shimmer-effect");
+
+  if (item.image) {
+    const secureUrl = item.image.value.replace("http://", "https://");
+    img.src = secureUrl;
+
+    img.onload = () => {
+      imgWrapper.classList.remove("shimmer-effect");
+      img.style.opacity = "1";
+      revealContent();
+    };
+
+    img.onerror = () => {
+      imgWrapper.classList.remove("shimmer-effect");
+      imgWrapper.style.backgroundColor = "#ccc";
+      revealContent();
+    };
+  } else {
+    imgWrapper.classList.remove("shimmer-effect");
+    imgWrapper.style.backgroundColor = "#ccc";
+    revealContent();
+  }
 }
