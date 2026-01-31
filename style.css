@@ -1,0 +1,266 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+*:not(dialog) {
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    interpolate-size: allow-keywords;
+  }
+}
+
+body {
+  line-height: 1.5;
+  font-family: "Lexend", "sans-serif";
+  -webkit-font-smoothing: antialiased;
+}
+
+img,
+picture,
+video,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+input,
+button,
+textarea,
+select {
+  font: inherit;
+}
+
+p,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  overflow-wrap: break-word;
+}
+
+p {
+  text-wrap: pretty;
+}
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  text-wrap: balance;
+}
+
+#root,
+#__next {
+  isolation: isolate;
+}
+
+:root {
+  --bg: #f4f0e6;
+  --black: #000000;
+  --white: #ffffff;
+  --accent: #a388ee;
+  --secondary: #ff90e8;
+  --neo-shadow: 8px 8px 0px 0px #000;
+}
+
+body {
+  font-family: "Lexend", sans-serif;
+  background: var(--bg);
+  color: var(--black);
+  margin: 0;
+  padding: 40px 20px;
+}
+
+.container {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+header h1 {
+  font-weight: 900;
+  font-size: 3rem;
+  margin: 0;
+  text-transform: uppercase;
+}
+.subtitle {
+  font-weight: 700;
+  margin-bottom: 30px;
+  border-bottom: 4px solid var(--black);
+  display: inline-block;
+}
+
+/* SEARCH SECTION */
+.search-section {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 30px;
+}
+input {
+  flex: 1;
+  padding: 15px;
+  border: 3px solid var(--black);
+  font-family: inherit;
+  font-weight: 700;
+  box-shadow: var(--neo-shadow);
+  outline: none;
+}
+button {
+  padding: 15px 25px;
+  background: var(--accent);
+  border: 3px solid var(--black);
+  font-weight: 900;
+  box-shadow: var(--neo-shadow);
+  cursor: pointer;
+  transition: 0.1s;
+}
+button:active {
+  transform: translate(4px, 4px);
+  box-shadow: 4px 4px 0px 0px #000;
+}
+
+/* SHARED CARD STYLE */
+.neo-card {
+  background: var(--white);
+  border: 4px solid var(--black);
+  box-shadow: var(--neo-shadow);
+  padding: 30px;
+  margin-bottom: 20px;
+  display: none;
+}
+
+.result-container {
+  grid-template-columns: 250px 1fr;
+  gap: 30px;
+  align-items: start;
+}
+
+/* IMAGE AREA */
+.image-wrapper {
+  width: 250px;
+  height: 250px;
+  border: 3px solid var(--black);
+  overflow: hidden;
+  background: #eee;
+  position: relative;
+}
+.image-wrapper img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+/* CONTENT AREA */
+#resName {
+  margin: 0;
+  font-size: 2.2rem;
+  font-weight: 900;
+  line-height: 1;
+}
+.badge-row {
+  display: flex;
+  gap: 10px;
+  margin: 15px 0;
+  min-height: 35px;
+}
+.badge {
+  background: #58cc02;
+  border: 2px solid var(--black);
+  padding: 5px 12px;
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+.badge.secondary {
+  background: var(--secondary);
+}
+.detail-box {
+  background: #f0f0f0;
+  border: 2px solid var(--black);
+  padding: 15px;
+  margin-bottom: 20px;
+}
+.neo-btn-link {
+  display: inline-block;
+  background: var(--black);
+  color: var(--white);
+  padding: 10px 20px;
+  text-decoration: none;
+  font-weight: 700;
+  border: 2px solid var(--black);
+}
+.neo-btn-link:hover {
+  background: var(--white);
+  color: var(--black);
+}
+
+/* SKELETON ELEMENTS */
+@keyframes shimmer {
+  0% {
+    background-position: -468px 0;
+  }
+  100% {
+    background-position: 468px 0;
+  }
+}
+.shimmer-effect {
+  background: #eee;
+  background-image: linear-gradient(
+    to right,
+    #eee 0%,
+    #ddd 20%,
+    #eee 40%,
+    #eee 100%
+  );
+  background-repeat: no-repeat;
+  background-size: 800px 104px;
+  animation: shimmer 1.5s infinite linear;
+}
+.skeleton-line {
+  border: 2px solid var(--black);
+  margin-bottom: 10px;
+}
+.skeleton-line.title {
+  width: 80%;
+  height: 40px;
+}
+.skeleton-badge {
+  width: 80px;
+  height: 30px;
+  border: 2px solid var(--black);
+}
+.skeleton-box {
+  width: 100%;
+  height: 120px;
+  border: 2px solid var(--black);
+  margin: 15px 0;
+}
+.skeleton-line.btn {
+  width: 150px;
+  height: 40px;
+}
+
+.error {
+  background: #ff5c5c;
+  color: white;
+  font-weight: 700;
+  border: 4px solid var(--black);
+}
+
+@media (max-width: 600px) {
+  .result-container {
+    grid-template-columns: 1fr;
+  }
+  .image-wrapper {
+    width: 100%;
+  }
+}
